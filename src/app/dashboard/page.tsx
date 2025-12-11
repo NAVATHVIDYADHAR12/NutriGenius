@@ -1,7 +1,7 @@
 import { CalorieTrackerCard } from "@/components/calorie-tracker-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Bell, ChefHat, Search, Sparkles } from "lucide-react";
+import { Bell, ChefHat, NotebookPen, Search, Sparkles } from "lucide-react";
 import Link from "next/link";
 
 export default function DashboardPage() {
@@ -38,6 +38,23 @@ export default function DashboardPage() {
         </Card>
 
         <div className="flex flex-col gap-4">
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <NotebookPen className="h-6 w-6 text-primary" />
+                        Health & Diet Planner
+                    </CardTitle>
+                    <CardDescription>Get a personalized diet plan from our AI.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                     <Button asChild variant="secondary">
+                        <Link href="/dashboard/health-planner">
+                            <NotebookPen className="mr-2 h-4 w-4" />
+                            Plan My Diet
+                        </Link>
+                    </Button>
+                </CardContent>
+            </Card>
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">

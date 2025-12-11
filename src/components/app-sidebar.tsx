@@ -19,6 +19,7 @@ import {
   Bell,
   LogOut,
   User,
+  NotebookPen,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
@@ -27,6 +28,7 @@ const menuItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/dashboard/recipe-generator', label: 'Recipe Generator', icon: ChefHat },
   { href: '/dashboard/nutrition-search', label: 'Nutrition Search', icon: Search },
+  { href: '/dashboard/health-planner', label: 'Diet Planner', icon: NotebookPen },
   { href: '/dashboard/reminders', label: 'Reminders', icon: Bell },
 ];
 
