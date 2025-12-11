@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview This file defines a Genkit flow for tailoring recipe recommendations based on the user's selected weight goal (weight gain or weight loss).
+ * @fileOverview This file defines a Genkit flow for tailoring recipe recommendations based on the user's selected weight goal (weight gain, weight loss, or maintenance).
  *
  * - tailorRecipesToWeightGoals - A function that processes user input (ingredients and weight goal) and returns tailored recipe recommendations.
  * - TailorRecipesToWeightGoalsInput - The input type for the tailorRecipesToWeightGoals function, including ingredients and weight goal.
@@ -13,7 +13,7 @@ import {z} from 'genkit';
 
 const TailorRecipesToWeightGoalsInputSchema = z.object({
   ingredients: z.string().describe('A comma-separated list of ingredients the user has available.'),
-  weightGoal: z.enum(['weight gain', 'weight loss']).describe('The user\'s weight management goal.'),
+  weightGoal: z.enum(['weight gain', 'weight loss', 'maintenance']).describe('The user\'s weight management goal.'),
 });
 export type TailorRecipesToWeightGoalsInput = z.infer<
   typeof TailorRecipesToWeightGoalsInputSchema
@@ -47,7 +47,8 @@ const prompt = ai.definePrompt({
   input: {schema: TailorRecipesToWeightGoalsInputSchema},
   output: {schema: TailorRecipesToWeightGoalsOutputSchema},
   prompt: `You are a recipe recommendation expert. Given the following ingredients and the user's weight management goal, provide one detailed recipe.
-The recipe should include a title, a short description, a list of ingredients with precise units (like grams, kg, ml, liters, tsp, tbsp, cup, bowl, glass), step-by-step instructions, and an estimated total calorie count.
+The recipe should be tailored to the goal: higher calorie for 'weight gain', lower calorie for 'weight loss', and a balanced, moderate calorie count for 'maintenance'.
+The recipe must include a title, a short description, a list of ingredients with precise units (like grams, kg, ml, liters, tsp, tbsp, cup, bowl, glass), step-by-step instructions, and an estimated total calorie count.
 
 Ingredients: {{{ingredients}}}
 Weight Goal: {{{weightGoal}}}

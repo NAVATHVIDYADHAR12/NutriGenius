@@ -33,7 +33,7 @@ const formSchema = z.object({
   ingredients: z.string().min(10, {
     message: 'Please enter at least a few ingredients.',
   }),
-  weightGoal: z.enum(['weight gain', 'weight loss'], {
+  weightGoal: z.enum(['weight gain', 'weight loss', 'maintenance'], {
     required_error: 'You need to select a weight management goal.',
   }),
 });
@@ -49,7 +49,7 @@ export function RecipeGenerator() {
     resolver: zodResolver(formSchema),
     defaultValues: {
       ingredients: '',
-      weightGoal: 'weight loss',
+      weightGoal: 'maintenance',
     },
   });
 
@@ -131,6 +131,14 @@ export function RecipeGenerator() {
                           </FormControl>
                           <FormLabel className="font-normal">
                             Weight Gain
+                          </FormLabel>
+                        </FormItem>
+                        <FormItem className="flex items-center space-x-3 space-y-0">
+                          <FormControl>
+                            <RadioGroupItem value="maintenance" />
+                          </FormControl>
+                          <FormLabel className="font-normal">
+                            Maintenance
                           </FormLabel>
                         </FormItem>
                       </RadioGroup>
