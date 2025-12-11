@@ -12,10 +12,11 @@ import { z } from 'genkit';
 
 const NutritionAssistantInputSchema = z.object({
   history: z.array(z.object({
-    role: z.enum(['user', 'assistant']),
-    content: z.string(),
+    role: z.enum(['user', 'model']),
+    parts: z.array(z.object({
+      text: z.string(),
+    })),
   })).describe('The conversation history.'),
-  // TODO: Add context from other components (recipe generator, nutrition search)
 });
 export type NutritionAssistantInput = z.infer<typeof NutritionAssistantInputSchema>;
 
@@ -23,19 +24,6 @@ const NutritionAssistantOutputSchema = z.object({
   response: z.string().describe('The assistant\'s response.'),
 });
 export type NutritionAssistantOutput = z.infer<typeof NutritionAssistantOutputSchema>;
-
-export async function nutritionAssistantFlow(
-  input: NutritionAssistantInput
-): Promise<NutritionAssistantOutput> {
-  // For now, we are not connecting to a real flow, so this is a placeholder.
-  // In the future, this will call the Genkit flow.
-  return {
-    response: "This is a placeholder response from the AI. I'll be fully functional soon!"
-  };
-}
-
-/*
-// This is the future implementation. It is commented out for now.
 
 const prompt = ai.definePrompt({
   name: 'nutritionAssistantPrompt',
@@ -45,7 +33,7 @@ const prompt = ai.definePrompt({
 
 Here is the conversation history:
 {{#each history}}
-- {{role}}: {{{content}}}
+- {{role}}: {{#each parts}}{{text}}{{/each}}
 {{/each}}
 
 Based on the history and the user's latest message, provide a helpful response.
@@ -67,4 +55,20 @@ const nutritionAssistantFlow = ai.defineFlow(
     return { response: output!.response };
   }
 );
-*/
+
+
+export async function nutritionAssistantFlowWrapper(
+  input: {
+    history: {
+      role: 'user' | 'assistant';
+      content: string;
+    }[];
+  }
+): Promise<NutritionAssistantOutput> {
+  const historyForGenkit = input.history.map((message) => ({
+    role: message.role === 'assistant' ? 'model' as const : 'user' as const,
+    parts: [{ text: message.content }],
+  }));
+
+  return nutritionAssistantFlow({ history: historyForGenkit });
+}

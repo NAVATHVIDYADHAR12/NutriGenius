@@ -11,8 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Loader2, Send, User, Bot } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { cn } from '@/lib/utils';
-// TODO: Implement the AI flow
-// import { nutritionAssistantFlow } from '@/ai/flows/nutrition-assistant-flow';
+import { nutritionAssistantFlowWrapper } from '@/ai/flows/nutrition-assistant-flow';
 
 const formSchema = z.object({
   message: z.string().min(1, 'Message cannot be empty.'),
@@ -42,19 +41,27 @@ export function NutritionAssistant() {
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
     const userMessage: Message = { role: 'user', content: values.message };
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     form.reset();
 
-    // TODO: Connect to the real AI flow
-    // For now, we'll just echo a dummy response
-    setTimeout(() => {
+    try {
+      const result = await nutritionAssistantFlowWrapper({ history: newMessages });
       const assistantMessage: Message = {
         role: 'assistant',
-        content: `You said: "${values.message}". I'm still under development, but soon I'll be able to help you with your nutrition goals!`,
+        content: result.response,
       };
       setMessages((prev) => [...prev, assistantMessage]);
+    } catch (error) {
+      console.error('Error calling nutrition assistant flow:', error);
+      const errorMessage: Message = {
+        role: 'assistant',
+        content: "Sorry, I'm having trouble connecting to my brain right now. Please try again later.",
+      };
+      setMessages((prev) => [...prev, errorMessage]);
+    } finally {
       setIsLoading(false);
-    }, 1000);
+    }
   }
 
   return (
@@ -86,7 +93,7 @@ export function NutritionAssistant() {
                       : 'bg-muted'
                   )}
                 >
-                  <p className="text-sm">{message.content}</p>
+                  <p className="text-sm whitespace-pre-wrap">{message.content}</p>
                 </div>
                  {message.role === 'user' && (
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
