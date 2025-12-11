@@ -555,7 +555,7 @@ const SidebarMenuButton = React.forwardRef<
   ) => {
     const Comp = asChild ? Slot : "button"
     const { isMobile, state } = useSidebar()
-    const {fdprocessedid, ...rest} = props;
+    const { fdprocessedid, ...rest } = props as any;
     const button = (
       <Comp
         ref={ref}
