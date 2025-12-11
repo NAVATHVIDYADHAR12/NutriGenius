@@ -20,9 +20,17 @@ export type TailorRecipesToWeightGoalsInput = z.infer<
 >;
 
 const TailorRecipesToWeightGoalsOutputSchema = z.object({
-  recipes: z
-    .array(z.string())
-    .describe('A list of recipe recommendations tailored to the user\'s weight goal.'),
+  recipe: z.object({
+    title: z.string().describe("The name of the recipe."),
+    description: z.string().describe("A brief description of the dish."),
+    ingredients: z.array(z.object({
+      name: z.string().describe("Name of the ingredient."),
+      quantity: z.string().describe("Quantity of the ingredient (e.g., '100', '1/2', '2-3')."),
+      unit: z.string().describe("Unit of measurement (e.g., grams, kg, ml, L, tsp, tbsp, cup, bowl, glass, or a piece count like 'cloves').")
+    })).describe("A list of ingredients with their quantities and units."),
+    instructions: z.array(z.string()).describe("The step-by-step cooking instructions."),
+    calories: z.number().describe("Estimated total calories for the dish."),
+  }).describe('A detailed recipe recommendation tailored to the user\'s weight goal.'),
 });
 export type TailorRecipesToWeightGoalsOutput = z.infer<
   typeof TailorRecipesToWeightGoalsOutputSchema
@@ -38,12 +46,12 @@ const prompt = ai.definePrompt({
   name: 'tailorRecipesToWeightGoalsPrompt',
   input: {schema: TailorRecipesToWeightGoalsInputSchema},
   output: {schema: TailorRecipesToWeightGoalsOutputSchema},
-  prompt: `You are a recipe recommendation expert. Given the following ingredients and the user's weight management goal, provide a list of recipe recommendations.
+  prompt: `You are a recipe recommendation expert. Given the following ingredients and the user's weight management goal, provide one detailed recipe.
+The recipe should include a title, a short description, a list of ingredients with precise units (like grams, kg, ml, liters, tsp, tbsp, cup, bowl, glass), step-by-step instructions, and an estimated total calorie count.
 
 Ingredients: {{{ingredients}}}
 Weight Goal: {{{weightGoal}}}
-
-Recipes:`,
+`,
 });
 
 const tailorRecipesToWeightGoalsFlow = ai.defineFlow(

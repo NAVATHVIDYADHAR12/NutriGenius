@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { tailorRecipesToWeightGoals } from '@/ai/flows/tailor-recipes-to-weight-goals';
+import { tailorRecipesToWeightGoals, type TailorRecipesToWeightGoalsOutput } from '@/ai/flows/tailor-recipes-to-weight-goals';
 
 import {
   Card,
@@ -26,7 +26,8 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ChefHat, Flame, Loader2, Sparkles } from 'lucide-react';
+import { ChefHat, Flame, Loader2, Sparkles, Utensils } from 'lucide-react';
+import { Separator } from './ui/separator';
 
 const formSchema = z.object({
   ingredients: z.string().min(10, {
@@ -40,7 +41,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export function RecipeGenerator() {
-  const [recipes, setRecipes] = useState<string[]>([]);
+  const [recipe, setRecipe] = useState<TailorRecipesToWeightGoalsOutput['recipe'] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,18 +56,18 @@ export function RecipeGenerator() {
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
     setError(null);
-    setRecipes([]);
+    setRecipe(null);
 
     try {
       const result = await tailorRecipesToWeightGoals(values);
-      if (result && result.recipes) {
-        setRecipes(result.recipes);
+      if (result && result.recipe) {
+        setRecipe(result.recipe);
       } else {
-        setError('Could not generate recipes. The AI returned an unexpected result.');
+        setError('Could not generate a recipe. The AI returned an unexpected result.');
       }
     } catch (e) {
       console.error(e);
-      setError('An error occurred while generating recipes. Please try again.');
+      setError('An error occurred while generating the recipe. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -78,7 +79,7 @@ export function RecipeGenerator() {
         <CardHeader>
           <CardTitle>AI Recipe Generator</CardTitle>
           <CardDescription>
-            Enter your ingredients and let our AI chef create delicious recipes for you.
+            Enter your ingredients and let our AI chef create a delicious recipe for you.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -146,7 +147,7 @@ export function RecipeGenerator() {
                 ) : (
                   <Sparkles className="mr-2 h-4 w-4" />
                 )}
-                Generate Recipes
+                Generate Recipe
               </Button>
             </CardFooter>
           </form>
@@ -164,34 +165,53 @@ export function RecipeGenerator() {
             </Card>
         )}
         {error && <Card className="bg-destructive/10"><CardContent className="p-6 text-destructive-foreground">{error}</CardContent></Card>}
-        {recipes.length > 0 && (
-          <>
-            <h2 className="font-headline text-2xl font-bold">Your Recipes</h2>
-            {recipes.map((recipe, index) => (
-              <Card key={index}>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <ChefHat /> Recipe Suggestion #{index + 1}
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="whitespace-pre-wrap font-body text-sm leading-relaxed">
-                  {recipe}
-                </CardContent>
-                <CardFooter>
-                  <div className="flex items-center text-sm text-muted-foreground">
-                    <Flame className="mr-2 h-4 w-4 text-accent" />
-                    Calories and nutritional info are estimates.
-                  </div>
-                </CardFooter>
-              </Card>
-            ))}
-          </>
+        
+        {recipe && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ChefHat /> {recipe.title}
+                </CardTitle>
+                <CardDescription>{recipe.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div>
+                  <h3 className="font-semibold flex items-center gap-2 mb-2"><Utensils className="h-5 w-5 text-primary" /> Ingredients</h3>
+                  <ul className="list-disc list-inside space-y-1 text-muted-foreground">
+                    {recipe.ingredients.map((item, index) => (
+                        <li key={index}>
+                            <span className="text-foreground">{item.quantity} {item.unit}</span>
+                            {' '}
+                            {item.name}
+                        </li>
+                    ))}
+                  </ul>
+                </div>
+                <Separator />
+                 <div>
+                    <h3 className="font-semibold flex items-center gap-2 mb-2"><Sparkles className="h-5 w-5 text-accent" /> Instructions</h3>
+                    <ol className="list-decimal list-inside space-y-3">
+                        {recipe.instructions.map((step, index) => (
+                            <li key={index} className="leading-relaxed">{step}</li>
+                        ))}
+                    </ol>
+                 </div>
+
+              </CardContent>
+              <CardFooter>
+                <div className="flex items-center text-sm text-muted-foreground">
+                  <Flame className="mr-2 h-4 w-4 text-accent" />
+                  Estimated total calories: <span className="font-bold text-foreground ml-1">{recipe.calories} kcal</span>
+                </div>
+              </CardFooter>
+            </Card>
         )}
-        {!isLoading && recipes.length === 0 && !error && (
+
+        {!isLoading && !recipe && !error && (
             <Card className="border-dashed">
                 <CardContent className="flex flex-col items-center justify-center p-12 text-center">
                     <ChefHat className="h-12 w-12 text-muted-foreground" />
-                    <p className="mt-4 font-semibold">Your recipes will appear here</p>
+                    <p className="mt-4 font-semibold">Your recipe will appear here</p>
                     <p className="text-sm text-muted-foreground">Fill out the form to get started.</p>
                 </CardContent>
             </Card>
