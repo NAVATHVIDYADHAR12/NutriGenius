@@ -20,6 +20,7 @@ import {
   LogOut,
   User,
   NotebookPen,
+  Bot,
 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { Separator } from './ui/separator';
@@ -30,6 +31,7 @@ const menuItems = [
   { href: '/dashboard/nutrition-search', label: 'Nutrition Search', icon: Search },
   { href: '/dashboard/health-planner', label: 'Diet Planner', icon: NotebookPen },
   { href: '/dashboard/reminders', label: 'Reminders', icon: Bell },
+  { href: '/dashboard/assistant', label: 'AI Assistant', icon: Bot },
 ];
 
 export function AppSidebar() {
