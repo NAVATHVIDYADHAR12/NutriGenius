@@ -58,6 +58,9 @@ export function NutritionSearch() {
                 <TableHead className="text-right">Protein (g)</TableHead>
                 <TableHead className="text-right">Carbs (g)</TableHead>
                 <TableHead className="text-right">Fat (g)</TableHead>
+                <TableHead className="text-right">Calcium (mg)</TableHead>
+                <TableHead className="text-right">Vit. A (mcg)</TableHead>
+                <TableHead className="text-right">Vit. C (mg)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -70,11 +73,14 @@ export function NutritionSearch() {
                     <TableCell className="text-right">{item.protein}</TableCell>
                     <TableCell className="text-right">{item.carbs}</TableCell>
                     <TableCell className="text-right">{item.fat}</TableCell>
+                    <TableCell className="text-right">{item.calcium_mg}</TableCell>
+                    <TableCell className="text-right">{item.vitamin_a_mcg}</TableCell>
+                    <TableCell className="text-right">{item.vitamin_c_mg}</TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-24 text-center">
+                  <TableCell colSpan={9} className="h-24 text-center">
                     No results found for "{searchTerm}".
                   </TableCell>
                 </TableRow>

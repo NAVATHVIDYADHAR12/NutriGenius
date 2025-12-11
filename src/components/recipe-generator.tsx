@@ -26,7 +26,7 @@ import {
 } from '@/components/ui/form';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { ChefHat, Flame, Loader2, Sparkles, Utensils } from 'lucide-react';
+import { ChefHat, Flame, Leaf, Loader2, Sparkles, Utensils } from 'lucide-react';
 import { Separator } from './ui/separator';
 
 const formSchema = z.object({
@@ -204,14 +204,42 @@ export function RecipeGenerator() {
                         ))}
                     </ol>
                  </div>
+                 <Separator />
+                 <div>
+                    <h3 className="font-semibold flex items-center gap-2 mb-2"><Leaf className="h-5 w-5 text-primary" /> Nutritional Information</h3>
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Calories</span>
+                            <span className="font-medium">{recipe.nutrition.calories} kcal</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Protein</span>
+                            <span className="font-medium">{recipe.nutrition.protein} g</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Carbohydrates</span>
+                            <span className="font-medium">{recipe.nutrition.carbs} g</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Fat</span>
+                            <span className="font-medium">{recipe.nutrition.fat} g</span>
+                        </div>
+                         <div className="flex justify-between">
+                            <span className="text-muted-foreground">Calcium</span>
+                            <span className="font-medium">{recipe.nutrition.calcium} mg</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Vitamin A</span>
+                            <span className="font-medium">{recipe.nutrition.vitaminA} mcg</span>
+                        </div>
+                        <div className="flex justify-between">
+                            <span className="text-muted-foreground">Vitamin C</span>
+                            <span className="font-medium">{recipe.nutrition.vitaminC} mg</span>
+                        </div>
+                    </div>
+                 </div>
 
               </CardContent>
-              <CardFooter>
-                <div className="flex items-center text-sm text-muted-foreground">
-                  <Flame className="mr-2 h-4 w-4 text-accent" />
-                  Estimated total calories: <span className="font-bold text-foreground ml-1">{recipe.calories} kcal</span>
-                </div>
-              </CardFooter>
             </Card>
         )}
 
